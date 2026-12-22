@@ -21,11 +21,11 @@ const app = express();
 const server = http.createServer(app);
 
 // Socket.io Real-Time Engine
+const allowedOrigin = process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map(s => s.trim()) : '*';
 const io = new Server(server, {
   cors: {
-    origin: '*',
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
-    credentials: true
+    origin: allowedOrigin,
+    methods: ['GET', 'POST', 'PUT', 'DELETE']
   }
 });
 
@@ -61,8 +61,7 @@ app.set('io', io);
 
 // Middlewares
 app.use(cors({
-  origin: '*',
-  credentials: true
+  origin: allowedOrigin
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

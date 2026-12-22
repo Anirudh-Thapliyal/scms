@@ -33,29 +33,43 @@ const seedData = async () => {
     await Timetable.deleteMany();
     console.log('Cleared existing collections.');
 
+    // Normalize embedded mock objects into raw ObjectId strings for Mongoose refs
+    const toId = (val) => (val && typeof val === 'object' ? val._id : val);
+
     // Seed Users
     const insertedUsers = await User.insertMany(mockUsers);
     console.log(`Seeded ${insertedUsers.length} users.`);
 
     // Seed Notices
-    await Notice.insertMany(mockNotices);
-    console.log(`Seeded ${mockNotices.length} notices.`);
+    const noticesToInsert = mockNotices.map(n => ({ ...n, author: toId(n.author) }));
+    await Notice.insertMany(noticesToInsert);
+    console.log(`Seeded ${noticesToInsert.length} notices.`);
 
     // Seed Events
     await Event.insertMany(mockEvents);
     console.log(`Seeded ${mockEvents.length} events.`);
 
     // Seed Assignments
-    await Assignment.insertMany(mockAssignments);
-    console.log(`Seeded ${mockAssignments.length} assignments.`);
+    const assignmentsToInsert = mockAssignments.map(a => ({
+      ...a,
+      faculty: toId(a.faculty),
+      submissions: (a.submissions || []).map(s => ({ ...s, student: toId(s.student) }))
+    }));
+    await Assignment.insertMany(assignmentsToInsert);
+    console.log(`Seeded ${assignmentsToInsert.length} assignments.`);
 
     // Seed Attendance
     await Attendance.insertMany(mockAttendance);
     console.log(`Seeded ${mockAttendance.length} attendance records.`);
 
     // Seed Complaints
-    await Complaint.insertMany(mockComplaints);
-    console.log(`Seeded ${mockComplaints.length} complaints.`);
+    const complaintsToInsert = mockComplaints.map(c => ({
+      ...c,
+      student: toId(c.student),
+      ...(c.resolvedBy ? { resolvedBy: toId(c.resolvedBy) } : {})
+    }));
+    await Complaint.insertMany(complaintsToInsert);
+    console.log(`Seeded ${complaintsToInsert.length} complaints.`);
 
     // Seed Timetable
     await Timetable.insertMany(mockTimetable);

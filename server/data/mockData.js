@@ -160,7 +160,7 @@ const mockAssignments = [
     subject: 'Full Stack Development',
     department: 'Computer Science',
     semester: 4,
-    faculty: { _id: '65e00000000000000000002', name: 'Dr. Ananya Verma' },
+    faculty: { _id: '65e000000000000000000002', name: 'Dr. Ananya Verma' },
     dueDate: new Date(Date.now() + 86400000 * 5),
     totalMarks: 100,
     submissions: [
@@ -182,7 +182,7 @@ const mockAssignments = [
     subject: 'Database Management Systems',
     department: 'Computer Science',
     semester: 4,
-    faculty: { _id: '65e00000000000000000002', name: 'Dr. Ananya Verma' },
+    faculty: { _id: '65e000000000000000000002', name: 'Dr. Ananya Verma' },
     dueDate: new Date(Date.now() + 86400000 * 3),
     totalMarks: 50,
     submissions: []
@@ -194,7 +194,7 @@ const mockAssignments = [
     subject: 'Operating Systems',
     department: 'Computer Science',
     semester: 4,
-    faculty: { _id: '65e00000000000000000002', name: 'Dr. Ananya Verma' },
+    faculty: { _id: '65e000000000000000000002', name: 'Dr. Ananya Verma' },
     dueDate: new Date(Date.now() - 86400000 * 2),
     totalMarks: 50,
     submissions: []
@@ -246,7 +246,7 @@ const mockComplaints = [
     status: 'resolved',
     priority: 'Medium',
     resolutionNote: 'HDMI cable and lamp replacement completed by AV team on Monday.',
-    resolvedBy: { _id: '65e00000000000000000003', name: 'Prof. R.K. Mehta' },
+    resolvedBy: { _id: '65e000000000000000000003', name: 'Prof. R.K. Mehta' },
     resolvedAt: new Date(Date.now() - 86400000 * 1),
     createdAt: new Date(Date.now() - 86400000 * 6)
   },

@@ -1,5 +1,6 @@
 const Complaint = require('../models/Complaint');
 const { getDbStatus } = require('../config/db');
+const { sendNotification } = require('../utils/notifier');
 let { mockComplaints } = require('../data/mockData');
 
 // @desc Get complaints (student gets own, faculty/admin get all)
@@ -65,6 +66,14 @@ exports.createComplaint = async (req, res) => {
       mockComplaints.unshift(saved);
     }
 
+    await sendNotification(req, {
+      title: `New ${priority || 'Medium'} Grievance`,
+      message: `${title} (${category}) lodged by ${req.user.name}`,
+      type: 'complaint',
+      targetRole: 'admin',
+      link: '/complaints'
+    });
+
     res.status(201).json({ success: true, message: 'Complaint registered successfully. Ticket ID generated.', complaint: saved });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Failed to lodge complaint', error: error.message });
@@ -83,6 +92,9 @@ exports.updateComplaintStatus = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Status is required.' });
     }
 
+    let targetStudentId = null;
+    let complaintTitle = '';
+
     if (getDbStatus()) {
       const complaint = await Complaint.findById(id);
       if (!complaint) return res.status(404).json({ success: false, message: 'Complaint not found' });
@@ -93,6 +105,8 @@ exports.updateComplaintStatus = async (req, res) => {
         complaint.resolvedBy = req.user.id;
         complaint.resolvedAt = new Date();
       }
+      targetStudentId = complaint.student;
+      complaintTitle = complaint.title;
 
       await complaint.save();
     } else {
@@ -105,6 +119,18 @@ exports.updateComplaintStatus = async (req, res) => {
         complaint.resolvedBy = { _id: req.user.id, name: req.user.name };
         complaint.resolvedAt = new Date();
       }
+      targetStudentId = complaint.student._id || complaint.student;
+      complaintTitle = complaint.title;
+    }
+
+    if (targetStudentId) {
+      await sendNotification(req, {
+        title: `Grievance Marked ${status.toUpperCase()}`,
+        message: `${complaintTitle}${resolutionNote ? ` — ${resolutionNote}` : ''}`,
+        type: 'complaint',
+        targetUser: targetStudentId,
+        link: '/complaints'
+      });
     }
 
     res.status(200).json({ success: true, message: 'Complaint status updated successfully.' });

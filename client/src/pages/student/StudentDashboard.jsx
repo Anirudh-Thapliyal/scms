@@ -22,7 +22,8 @@ import {
   Clock,
   ArrowRight,
   CheckCircle2,
-  AlertTriangle
+  AlertTriangle,
+  QrCode
 } from 'lucide-react';
 
 ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarElement, Title);
@@ -124,9 +125,16 @@ const StudentDashboard = () => {
           <p className="mt-2 text-indigo-200 text-sm leading-relaxed">
             Here is your academic overview for today. You have {analytics?.stats?.pendingAssignments || 3} assignments pending and your current overall attendance is {overallAtt}%.
           </p>
-          <div className="mt-4 flex flex-wrap gap-2 text-xs text-indigo-300 font-medium">
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-indigo-300 font-medium">
             <span className="bg-indigo-900/60 px-2.5 py-1 rounded-md border border-indigo-700/50">Dept: {user?.department || 'Computer Science'}</span>
             <span className="bg-indigo-900/60 px-2.5 py-1 rounded-md border border-indigo-700/50">Roll: {user?.rollNo || 'CS-2024-042'}</span>
+            <Link
+              to="/attendance"
+              className="inline-flex items-center gap-1.5 bg-white text-indigo-900 hover:bg-indigo-50 px-3 py-1 rounded-md font-bold shadow-xs transition"
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              <span>Scan / Enter QR Attendance</span>
+            </Link>
           </div>
         </div>
       </div>
@@ -154,7 +162,9 @@ const StudentDashboard = () => {
             </div>
           </div>
           <p className="text-2xl font-black text-slate-800 mt-2">{overallAtt}%</p>
-          <p className="text-xs text-slate-500 mt-1">{analytics?.stats?.totalClasses || 16} lectures recorded</p>
+          <p className={`text-[11px] font-semibold mt-1 ${isShortage ? 'text-amber-700' : 'text-emerald-700'}`}>
+            {analytics?.stats?.attendancePrediction?.message || `${analytics?.stats?.totalClasses || 16} lectures recorded`}
+          </p>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">

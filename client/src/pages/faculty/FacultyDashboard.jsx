@@ -19,7 +19,8 @@ import {
   ArrowRight,
   UserCheck,
   Check,
-  X
+  X,
+  QrCode
 } from 'lucide-react';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
@@ -139,9 +140,16 @@ const FacultyDashboard = () => {
           <p className="mt-2 text-emerald-200 text-sm leading-relaxed">
             Manage your lecture attendance, review student project submissions, and post department announcements.
           </p>
-          <div className="mt-4 flex flex-wrap gap-2 text-xs text-emerald-300 font-medium">
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-emerald-300 font-medium">
             <span className="bg-emerald-950/60 px-2.5 py-1 rounded-md border border-emerald-700/50">Dept: {user?.department || 'Computer Science'}</span>
             <span className="bg-emerald-950/60 px-2.5 py-1 rounded-md border border-emerald-700/50">Faculty ID: {user?.employeeId || 'FAC-CS-108'}</span>
+            <Link
+              to="/attendance"
+              className="inline-flex items-center gap-1.5 bg-white text-emerald-900 hover:bg-emerald-50 px-3 py-1 rounded-md font-bold shadow-xs transition"
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              <span>Start Live QR Attendance</span>
+            </Link>
           </div>
         </div>
       </div>

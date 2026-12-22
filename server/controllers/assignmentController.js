@@ -1,5 +1,6 @@
 const Assignment = require('../models/Assignment');
 const { getDbStatus } = require('../config/db');
+const { sendNotification } = require('../utils/notifier');
 let { mockAssignments } = require('../data/mockData');
 
 // @desc Get all assignments
@@ -58,6 +59,14 @@ exports.createAssignment = async (req, res) => {
       };
       mockAssignments.unshift(created);
     }
+
+    await sendNotification(req, {
+      title: 'New Assignment Published',
+      message: `${title} (${subject}) — Due ${new Date(dueDate).toLocaleDateString()}`,
+      type: 'assignment',
+      targetRole: 'student',
+      link: '/assignments'
+    });
 
     res.status(201).json({ success: true, message: 'Assignment created successfully', assignment: created });
   } catch (error) {
@@ -155,6 +164,14 @@ exports.gradeSubmission = async (req, res) => {
       sub.feedback = feedback || '';
       sub.status = 'graded';
     }
+
+    await sendNotification(req, {
+      title: 'Assignment Graded',
+      message: `You scored ${marks} marks${feedback ? ` — "${feedback}"` : ''}`,
+      type: 'assignment',
+      targetUser: studentId,
+      link: '/assignments'
+    });
 
     res.status(200).json({ success: true, message: 'Submission graded successfully!' });
   } catch (error) {

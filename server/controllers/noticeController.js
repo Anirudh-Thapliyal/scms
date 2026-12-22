@@ -1,5 +1,6 @@
 const Notice = require('../models/Notice');
 const { getDbStatus } = require('../config/db');
+const { sendNotification } = require('../utils/notifier');
 let { mockNotices } = require('../data/mockData');
 
 // @desc Get all notices (filtered by user role)
@@ -65,6 +66,14 @@ exports.createNotice = async (req, res) => {
         mockNotices.push(saved);
       }
     }
+
+    await sendNotification(req, {
+      title: `New ${newNotice.category} Notice`,
+      message: `${title} — posted by ${req.user.name}`,
+      type: 'notice',
+      targetRole: newNotice.targetRole || 'all',
+      link: '/notices'
+    });
 
     res.status(201).json({ success: true, message: 'Notice posted successfully', notice: saved });
   } catch (error) {

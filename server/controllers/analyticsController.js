@@ -5,6 +5,7 @@ const Assignment = require('../models/Assignment');
 const Event = require('../models/Event');
 const Notice = require('../models/Notice');
 const { getDbStatus } = require('../config/db');
+const { calculatePrediction } = require('../utils/attendancePredictor');
 const {
   mockUsers,
   mockAttendance,
@@ -112,6 +113,7 @@ exports.getAnalytics = async (req, res) => {
 
       const totalClasses = myAttendance.length;
       const overallPercentage = totalClasses > 0 ? Math.round((present / totalClasses) * 100) : 85;
+      const attendancePrediction = calculatePrediction(present, totalClasses, 0.75);
 
       const myComplaints = complaints.filter(c => (c.student._id || c.student).toString() === userId);
       const registeredEvents = events.filter(e => (e.registeredStudents || []).some(s => s.toString() === userId));
@@ -120,6 +122,7 @@ exports.getAnalytics = async (req, res) => {
         success: true,
         stats: {
           attendancePercentage: overallPercentage,
+          attendancePrediction,
           totalClasses,
           pendingAssignments: assignments.length,
           registeredEvents: registeredEvents.length,
